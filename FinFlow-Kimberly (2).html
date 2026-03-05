@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FinFlow · Kimberly Salazar</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Nunito:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f5f0eb;
+  --surface: #ffffff;
+  --card: #fefcfa;
+  --border: #e8ddd4;
+  --accent: #c8834a;
+  --accent2: #5b8a6b;
+  --accent3: #d4624a;
+  --accent4: #4a7fa8;
+  --text: #2a1f14;
+  --muted: #9e8878;
+  --income: #3d7a56;
+  --expense: #c04a3a;
+  --saving: #4a7fa8;
+  --shadow: 0 4px 24px rgba(42,31,20,.10);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Nunito', sans-serif;
+  min-height: 100vh;
+  min-height: -webkit-fill-available;
+  display: flex;
+  justify-content: center;
+  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
+}
+
+.phone {
+  width: 100%;
+  max-width: 430px;
+  min-height: 100vh;
+  background: var(--bg);
+  position: relative;
+  padding-bottom: 90px;
+}
+
+/* ─── SCREENS ─── */
+.screen { display: none; animation: fadeUp .35s ease; }
+.screen.active { display: block; }
+@keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+
+/* ─── TOP BAR ─── */
+.topbar {
+  padding: 50px 20px 16px;
+  display: flex; justify-content: space-between; align-items: center;
+  position: sticky; top: 0; z-index: 50;
+  background: linear-gradient(to bottom, var(--bg) 80%, transparent);
+}
+.brand { font-family:'Playfair Display',serif; font-size:20px; color:var(--accent); }
+.topbar-sub { font-size:11px; color:var(--muted); }
+.avatar {
+  width:38px; height:38px; border-radius:50%;
+  background: linear-gradient(135deg, var(--accent), #e8a87c);
+  display:flex; align-items:center; justify-content:center;
+  font-size:16px; font-weight:700; color:#fff; letter-spacing:-.5px;
+}
+
+/* ─── HERO ─── */
+.hero {
+  margin: 0 16px 16px;
+  background: linear-gradient(135deg, #2a1f14 0%, #4a3020 60%, #3a2518 100%);
+  border-radius: 28px;
+  padding: 28px 24px 24px;
+  position: relative; overflow: hidden;
+  box-shadow: 0 8px 40px rgba(42,31,20,.3);
+}
+.hero::before {
+  content:''; position:absolute; top:-30px; right:-30px;
+  width:140px; height:140px; border-radius:50%;
+  background: radial-gradient(circle, rgba(200,131,74,.25) 0%, transparent 70%);
+}
+.hero::after {
+  content:''; position:absolute; bottom:-20px; left:20px;
+  width:80px; height:80px; border-radius:50%;
+  background: radial-gradient(circle, rgba(200,131,74,.10) 0%, transparent 70%);
+}
+.hero-label { font-size:11px; color:rgba(255,255,255,.5); letter-spacing:1.5px; text-transform:uppercase; margin-bottom:6px; }
+.hero-name { font-size:13px; color:rgba(255,255,255,.7); margin-bottom:4px; }
+.hero-balance {
+  font-family:'Playfair Display',serif; font-size:40px; color:#fff;
+  line-height:1; margin-bottom:4px; letter-spacing:-1px;
+}
+.hero-balance em { font-size:22px; font-style:normal; color:rgba(255,255,255,.7); }
+.hero-month { font-size:12px; color:var(--accent); margin-bottom:20px; }
+.hero-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.hero-stat {
+  background: rgba(255,255,255,.07); border-radius:16px; padding:12px 14px;
+  border: 1px solid rgba(255,255,255,.08);
+}
+.hero-stat-icon { font-size:16px; margin-bottom:4px; }
+.hero-stat-label { font-size:10px; color:rgba(255,255,255,.45); margin-bottom:3px; letter-spacing:.5px; }
+.hero-stat-value { font-size:16px; font-weight:700; }
+.hero-stat-value.inc { color:#6dd49a; }
+.hero-stat-value.exp { color:#f08080; }
+.hero-stat-value.bal { color:#fff; }
+.hero-stat-value.sav { color:#7ab8e8; }
+
+/* ─── SECTION ─── */
+.section { padding: 0 16px 8px; }
+.section-hd { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+.section-title { font-family:'Playfair Display',serif; font-size:17px; color:var(--text); }
+.section-link { font-size:11px; color:var(--accent); cursor:pointer; font-weight:600; }
+
+/* ─── CARDS ─── */
+.card {
+  background: var(--surface); border-radius:20px; padding:18px;
+  border: 1px solid var(--border); box-shadow: var(--shadow); margin-bottom:12px;
+}
+.card-title { font-family:'Playfair Display',serif; font-size:15px; margin-bottom:4px; }
+.card-sub { font-size:12px; color:var(--muted); margin-bottom:14px; }
+
+/* ─── MODULES NAV ─── */
+.modules-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+.mod-card {
+  background: var(--surface); border-radius:18px; padding:16px;
+  border: 1px solid var(--border); cursor:pointer;
+  transition: all .2s; box-shadow: var(--shadow);
+  display:flex; flex-direction:column; gap:6px;
+}
+.mod-card:hover, .mod-card:active { transform:translateY(-2px); border-color:var(--accent); }
+.mod-icon { font-size:24px; }
+.mod-name { font-size:13px; font-weight:700; color:var(--text); }
+.mod-desc { font-size:11px; color:var(--muted); line-height:1.4; }
+.mod-status {
+  display:inline-block; padding:3px 8px; border-radius:20px;
+  font-size:10px; font-weight:700; background:rgba(200,131,74,.12); color:var(--accent);
+}
+
+/* ─── BUDGET BARS ─── */
+.budget-rule { margin-bottom:16px; }
+.budget-rule-hd { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; }
+.budget-rule-name { font-size:13px; font-weight:600; }
+.budget-rule-pct { font-size:12px; color:var(--muted); }
+.budget-bar { height:8px; background:var(--border); border-radius:4px; overflow:hidden; }
+.budget-fill { height:100%; border-radius:4px; transition: width .8s cubic-bezier(.34,1.56,.64,1); }
+.budget-vals { display:flex; justify-content:space-between; margin-top:4px; }
+.budget-val { font-size:11px; color:var(--muted); }
+.budget-val.ok { color:var(--income); font-weight:600; }
+.budget-val.warn { color:var(--expense); font-weight:600; }
+
+/* ─── FORM ─── */
+.form-row { margin-bottom:12px; }
+.form-label { font-size:11px; color:var(--muted); letter-spacing:.5px; text-transform:uppercase; margin-bottom:5px; display:block; font-weight:600; }
+.form-input {
+  width:100%; background:var(--bg); border:1.5px solid var(--border);
+  border-radius:12px; padding:11px 14px; color:var(--text);
+  font-family:'Nunito',sans-serif; font-size:14px; outline:none; transition:border-color .2s;
+}
+.form-input:focus { border-color:var(--accent); background:#fff; }
+.form-input::placeholder { color:var(--muted); }
+.form-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.form-select { -webkit-appearance:none; appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%239e8878'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 12px center; }
+
+/* ─── BUTTONS ─── */
+.btn {
+  padding: 14px; border-radius: 14px; border: none;
+  font-family: 'Nunito', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer; transition: transform .15s, box-shadow .15s;
+  width: 100%; display: block; text-align: center;
+  -webkit-appearance: none;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+}
+.btn-primary { background: linear-gradient(135deg, var(--accent), #e8a87c); color:#fff; box-shadow:0 4px 16px rgba(200,131,74,.35); }
+.btn-primary:hover { transform:translateY(-1px); box-shadow:0 6px 20px rgba(200,131,74,.45); }
+.btn-ghost { background:var(--bg); color:var(--text); border:1.5px solid var(--border); }
+.btn-sm { padding:9px 16px; font-size:12px; border-radius:10px; width:auto; display:inline-block; }
+.btn-row { display:flex; gap:10px; }
+.btn-row .btn { flex:1; }
+
+/* ─── METAS ─── */
+.meta-card {
+  background:var(--surface); border-radius:18px; padding:16px;
+  border:1px solid var(--border); margin-bottom:10px; box-shadow:var(--shadow);
+}
+.meta-hd { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:10px; }
+.meta-name { font-size:14px; font-weight:700; }
+.meta-type { font-size:10px; padding:3px 8px; border-radius:10px; font-weight:700; }
+.meta-type.corto { background:rgba(61,122,86,.1); color:var(--income); }
+.meta-type.mediano { background:rgba(74,127,168,.1); color:var(--accent4); }
+.meta-type.largo { background:rgba(200,131,74,.1); color:var(--accent); }
+.meta-progress { height:6px; background:var(--border); border-radius:3px; margin-bottom:6px; overflow:hidden; }
+.meta-fill { height:100%; border-radius:3px; }
+.meta-vals { display:flex; justify-content:space-between; font-size:11px; color:var(--muted); }
+
+/* ─── DEUDAS ─── */
+.deuda-card {
+  background:var(--surface); border-radius:18px; padding:16px;
+  border:1px solid var(--border); margin-bottom:10px; box-shadow:var(--shadow);
+  display:flex; align-items:center; gap:14px;
+}
+.deuda-icon {
+  width:42px; height:42px; border-radius:14px; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center; font-size:20px;
+  background:rgba(192,74,58,.08);
+}
+.deuda-info { flex:1; }
+.deuda-name { font-size:13px; font-weight:700; margin-bottom:2px; }
+.deuda-detail { font-size:11px; color:var(--muted); }
+.deuda-amount { font-size:15px; font-weight:700; color:var(--expense); }
+.priority { padding:3px 8px; border-radius:8px; font-size:10px; font-weight:700; display:inline-block; margin-top:3px; }
+.priority.alta { background:rgba(192,74,58,.1); color:var(--expense); }
+.priority.media { background:rgba(200,131,74,.1); color:var(--accent); }
+.priority.baja { background:rgba(61,122,86,.1); color:var(--income); }
+
+/* ─── PROYECCION ─── */
+.proj-table { overflow-x:auto; }
+.proj-table table { width:100%; border-collapse:collapse; font-size:11px; min-width:480px; }
+.proj-table th {
+  background:var(--bg); padding:8px 10px; text-align:left;
+  font-weight:700; color:var(--muted); letter-spacing:.3px; border-bottom:1px solid var(--border);
+}
+.proj-table td { padding:9px 10px; border-bottom:1px solid rgba(232,221,212,.5); }
+.proj-table tr:last-child td { font-weight:700; background:rgba(200,131,74,.05); }
+.proj-cell-inc { color:var(--income); font-weight:600; }
+.proj-cell-exp { color:var(--expense); font-weight:600; }
+.proj-cell-bal { font-weight:700; }
+
+/* ─── DIAGNOSTICO ─── */
+.diag-row {
+  display:flex; justify-content:space-between; align-items:center;
+  padding:10px 0; border-bottom:1px solid rgba(232,221,212,.5);
+}
+.diag-row:last-child { border-bottom:none; }
+.diag-cat { font-size:13px; }
+.diag-vals { display:flex; gap:12px; align-items:center; }
+.diag-val { font-size:12px; text-align:right; }
+.diag-val span { display:block; font-size:10px; color:var(--muted); }
+.diag-diff { font-size:11px; font-weight:700; }
+.diag-diff.ok { color:var(--income); }
+.diag-diff.bad { color:var(--expense); }
+
+/* ─── EDUCACION ─── */
+.edu-card {
+  background:var(--surface); border-radius:16px; padding:14px 16px;
+  border:1px solid var(--border); margin-bottom:8px;
+  display:flex; align-items:flex-start; gap:12px;
+}
+.edu-icon { font-size:22px; flex-shrink:0; margin-top:2px; }
+.edu-content {}
+.edu-term { font-size:13px; font-weight:700; margin-bottom:3px; }
+.edu-def { font-size:12px; color:var(--muted); line-height:1.5; }
+.edu-apply {
+  display:inline-block; margin-top:6px; padding:3px 10px; border-radius:10px;
+  font-size:10px; font-weight:700; cursor:pointer; border:1.5px solid var(--border);
+  background:var(--bg); color:var(--muted); transition:all .2s;
+}
+.edu-apply.applied { background:rgba(61,122,86,.1); color:var(--income); border-color:var(--income); }
+.edu-apply.process { background:rgba(200,131,74,.1); color:var(--accent); border-color:var(--accent); }
+
+/* ─── METAS GRANDES ─── */
+.mg-section { margin-bottom:20px; }
+.mg-section-title {
+  font-family:'Playfair Display',serif; font-size:16px; margin-bottom:12px;
+  padding-bottom:8px; border-bottom:2px solid var(--border);
+  display:flex; align-items:center; gap:8px;
+}
+.mg-field { display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid rgba(232,221,212,.4); font-size:13px; }
+.mg-field:last-child { border-bottom:none; }
+.mg-field-label { color:var(--muted); }
+.mg-field-value { font-weight:700; }
+.mg-field-value.calc { color:var(--accent); }
+.mg-field-value.good { color:var(--income); }
+
+/* ─── BOTTOM NAV ─── */
+.bottom-nav {
+  position:fixed; bottom:0; left:50%; transform:translateX(-50%);
+  width:100%; max-width:430px;
+  background: rgba(245,240,235,.95); backdrop-filter:blur(16px);
+  border-top:1px solid var(--border);
+  display:flex; padding:10px 0 24px; z-index:100;
+}
+.nav-item {
+  flex:1; display:flex; flex-direction:column; align-items:center; gap:3px;
+  cursor:pointer; transition:all .2s; padding:4px 0;
+}
+.nav-icon { font-size:18px; transition:transform .2s; }
+.nav-label { font-size:9px; color:var(--muted); font-weight:600; letter-spacing:.3px; }
+.nav-item.active .nav-label { color:var(--accent); }
+.nav-item.active .nav-icon { transform:scale(1.15); filter:drop-shadow(0 2px 6px rgba(200,131,74,.4)); }
+
+/* ─── TOAST ─── */
+.toast {
+  position:fixed; bottom:100px; left:50%; transform:translateX(-50%) translateY(10px);
+  background:#2a1f14; color:#fff; padding:11px 22px; border-radius:24px;
+  font-size:13px; font-weight:600; opacity:0; transition:all .3s;
+  pointer-events:none; z-index:999; white-space:nowrap;
+}
+.toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+/* ─── MODAL ─── */
+.modal-overlay {
+  position:fixed; inset:0; background:rgba(42,31,20,.6);
+  display:flex; align-items:flex-end; justify-content:center;
+  z-index:200; opacity:0; pointer-events:none; transition:opacity .3s;
+}
+.modal-overlay.open { opacity:1; pointer-events:all; }
+.modal {
+  background: var(--surface);
+  border-radius: 28px 28px 0 0;
+  padding: 24px 20px;
+  padding-bottom: calc(40px + env(safe-area-inset-bottom));
+  width: 100%;
+  max-width: 430px;
+  border-top: 1px solid var(--border);
+  transform: translateY(100%);
+  transition: transform .35s cubic-bezier(.32,1,.56,1);
+  max-height: 90vh;
+  max-height: 90dvh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.modal-overlay.open .modal { transform:translateY(0); }
+.modal-handle { width:36px; height:4px; background:var(--border); border-radius:2px; margin:0 auto 20px; }
+.modal-title { font-family:'Playfair Display',serif; font-size:19px; margin-bottom:18px; }
+
+/* ─── RESUMEN PORTADA ─── */
+.resumen-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px; }
+.resumen-item {
+  background:var(--bg); border-radius:16px; padding:14px;
+  border:1px solid var(--border); text-align:center;
+}
+.resumen-icon { font-size:22px; margin-bottom:4px; }
+.resumen-label { font-size:10px; color:var(--muted); margin-bottom:4px; text-transform:uppercase; letter-spacing:.5px; }
+.resumen-value { font-size:17px; font-weight:700; }
+
+/* ─── TAG PORCENT ─── */
+.pct-badge {
+  padding:4px 10px; border-radius:10px; font-size:11px; font-weight:700;
+  display:inline-block;
+}
+.pct-good { background:rgba(61,122,86,.1); color:var(--income); }
+.pct-warn { background:rgba(192,74,58,.1); color:var(--expense); }
+.pct-info { background:rgba(74,127,168,.1); color:var(--accent4); }
+
+/* ─── ANIMATIONS ─── */
+@keyframes countUp {
+  from { opacity:0; transform:translateY(8px); }
+  to { opacity:1; transform:translateY(0); }
+}
+.count-anim { animation: countUp .5s ease both; }
+</style>
+</head>
+<body>
+
+<div class="phone">
+
+  <!-- ╔══════════════ PANTALLA: INICIO ══════════════╗ -->
+  <div class="screen active" id="screen-home">
+
+    <div class="topbar">
+      <div>
+        <div class="brand">FinFlow</div>
+        <div class="topbar-sub">Ene 2026 · Análisis Financiero</div>
+      </div>
+      <div class="avatar">KS</div>
+    </div>
+
+    <!-- HERO BALANCE -->
+    <div style="padding:0 16px 16px">
+      <div class="hero">
+        <div class="hero-label">Balance Personal</div>
+        <div class="hero-name">Kimberly Salazar · Ing. Financiera</div>
+        <div class="hero-balance" id="heroBalance">$<em id="heroBalanceVal">0</em></div>
+        <div class="hero-month" id="heroMonth">Ingresa tus datos para ver el análisis</div>
+        <div class="hero-row">
+          <div class="hero-stat">
+            <div class="hero-stat-icon">💵</div>
+            <div class="hero-stat-label">INGRESOS</div>
+            <div class="hero-stat-value inc" id="heroIncome">$0</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-icon">💸</div>
+            <div class="hero-stat-label">GASTOS</div>
+            <div class="hero-stat-value exp" id="heroExpense">$0</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-icon">💾</div>
+            <div class="hero-stat-label">AHORRO</div>
+            <div class="hero-stat-value sav" id="heroSaving">$0</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-icon">📉</div>
+            <div class="hero-stat-label">DEUDAS</div>
+            <div class="hero-stat-value" style="color:#f0b060" id="heroDebt">$0</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESUMEN MÓDULOS PORTADA -->
+    <div class="section">
+      <div class="section-hd">
+        <div class="section-title">Módulos del Análisis</div>
+        <div class="section-link" onclick="openModal('modalDiag')">+ Datos</div>
+      </div>
+      <div class="resumen-grid">
+        <div class="resumen-item" onclick="goScreen('screen-diagnostico')" style="cursor:pointer">
+          <div class="resumen-icon">📊</div>
+          <div class="resumen-label">Diagnóstico</div>
+          <div class="resumen-value" style="font-size:13px;color:var(--muted)">Ing·Egr·Balance</div>
+        </div>
+        <div class="resumen-item" onclick="goScreen('screen-presupuesto')" style="cursor:pointer">
+          <div class="resumen-icon">💰</div>
+          <div class="resumen-label">Presupuesto</div>
+          <div class="resumen-value" style="font-size:13px;color:var(--muted)">50/30/20</div>
+        </div>
+        <div class="resumen-item" onclick="goScreen('screen-metas')" style="cursor:pointer">
+          <div class="resumen-icon">🎯</div>
+          <div class="resumen-label">Metas</div>
+          <div class="resumen-value" style="font-size:13px;color:var(--muted)" id="metasCount">0 metas</div>
+        </div>
+        <div class="resumen-item" onclick="goScreen('screen-deudas')" style="cursor:pointer">
+          <div class="resumen-icon">📉</div>
+          <div class="resumen-label">Deudas</div>
+          <div class="resumen-value" style="font-size:13px;color:var(--expense)" id="deudasCount">$0</div>
+        </div>
+        <div class="resumen-item" onclick="goScreen('screen-proyeccion')" style="cursor:pointer">
+          <div class="resumen-icon">📅</div>
+          <div class="resumen-label">Proyección</div>
+          <div class="resumen-value" style="font-size:13px;color:var(--muted)">12 meses</div>
+        </div>
+        <div class="resumen-item" onclick="goScreen('screen-educacion')" style="cursor:pointer">
+          <div class="resumen-icon">📚</div>
+          <div class="resumen-label">Educación</div>
+          <div class="resumen-value" style="font-size:13px;color:var(--muted)">Conceptos</div>
+        </div>
+        <div class="resumen-item" onclick="goScreen('screen-metas-grandes')" style="cursor:pointer">
+          <div class="resumen-icon">🏠</div>
+          <div class="resumen-label">Metas Grandes</div>
+          <div class="resumen-value" style="font-size:13px;color:var(--muted)">Vivienda·Viaje</div>
+        </div>
+        <div class="resumen-item" onclick="openModal('modalIngresoData')" style="cursor:pointer">
+          <div class="resumen-icon">✏️</div>
+          <div class="resumen-label">Ingresar Datos</div>
+          <div class="resumen-value" style="font-size:13px;color:var(--accent)">Comenzar →</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /screen-home -->
+
+  <!-- ╔══════════════ PANTALLA: DIAGNÓSTICO ══════════════╗ -->
+  <div class="screen" id="screen-diagnostico">
+    <div class="topbar">
+      <div>
+        <div style="cursor:pointer;color:var(--accent);font-size:13px;margin-bottom:2px" onclick="goScreen('screen-home')">← Inicio</div>
+        <div class="brand" style="font-size:17px">📊 Diagnóstico</div>
+      </div>
+      <div class="avatar">KS</div>
+    </div>
+
+    <div class="section">
+      <div class="card">
+        <div class="card-title">Ingresos vs Egresos</div>
+        <div class="card-sub">Análisis mensual de flujo de caja</div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:16px;">
+          <div style="text-align:center;padding:12px;background:rgba(61,122,86,.06);border-radius:14px;border:1px solid rgba(61,122,86,.15)">
+            <div style="font-size:10px;color:var(--muted);margin-bottom:4px">INGRESOS</div>
+            <div style="font-size:17px;font-weight:700;color:var(--income)" id="diagIncome">$0</div>
+          </div>
+          <div style="text-align:center;padding:12px;background:rgba(192,74,58,.06);border-radius:14px;border:1px solid rgba(192,74,58,.15)">
+            <div style="font-size:10px;color:var(--muted);margin-bottom:4px">EGRESOS</div>
+            <div style="font-size:17px;font-weight:700;color:var(--expense)" id="diagExpense">$0</div>
+          </div>
+          <div style="text-align:center;padding:12px;background:rgba(74,127,168,.06);border-radius:14px;border:1px solid rgba(74,127,168,.15)">
+            <div style="font-size:10px;color:var(--muted);margin-bottom:4px">BALANCE</div>
+            <div style="font-size:17px;font-weight:700;color:var(--accent4)" id="diagBalance">$0</div>
+          </div>
+        </div>
+
+        <div id="diagCategories"></div>
+      </div>
+
+      <!-- Gastos innecesarios -->
+      <div class="card">
+        <div class="card-title">🔍 Gastos Innecesarios</div>
+        <div class="card-sub">Identifica fugas de dinero</div>
+        <div id="gastosFugas">
+          <div style="text-align:center;padding:20px;color:var(--muted);font-size:13px">
+            Ingresa tus datos para ver análisis de fugas
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ╔══════════════ PANTALLA: PRESUPUESTO ══════════════╗ -->
+  <div class="screen" id="screen-presupuesto">
+    <div class="topbar">
+      <div>
+        <div style="cursor:pointer;color:var(--accent);font-size:13px;margin-bottom:2px" onclick="goScreen('screen-home')">← Inicio</div>
+        <div class="brand" style="font-size:17px">💰 Presupuesto 50/30/20</div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="card">
+        <div class="card-title">Regla 50/30/20</div>
+        <div class="card-sub">Distribución ideal de tus ingresos</div>
+        <div id="budgetBars"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">💾 Plan de Ahorro</div>
+        <div class="card-sub">Conceptos de ahorro mensual</div>
+        <div id="savingPlan"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ╔══════════════ PANTALLA: METAS ══════════════╗ -->
+  <div class="screen" id="screen-metas">
+    <div class="topbar">
+      <div>
+        <div style="cursor:pointer;color:var(--accent);font-size:13px;margin-bottom:2px" onclick="goScreen('screen-home')">← Inicio</div>
+        <div class="brand" style="font-size:17px">🎯 Metas de Ahorro</div>
+      </div>
+      <div style="cursor:pointer" onclick="openModal('modalAddMeta')">
+        <div style="width:34px;height:34px;border-radius:10px;background:var(--accent);display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;">+</div>
+      </div>
+    </div>
+    <div class="section">
+      <!-- Fondo emergencia -->
+      <div class="card" id="fondoEmergencia">
+        <div class="card-title">🛡️ Fondo de Emergencia</div>
+        <div id="fondoEmergenciaContent" style="font-size:13px;color:var(--muted)">Ingresa tus gastos para calcular el fondo necesario.</div>
+      </div>
+      <div class="section-hd" style="margin-top:4px">
+        <div class="section-title" style="font-size:15px">Mis Metas</div>
+      </div>
+      <div id="metasList">
+        <div style="text-align:center;padding:24px;color:var(--muted);font-size:13px">No hay metas todavía. Toca + para agregar.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ╔══════════════ PANTALLA: DEUDAS ══════════════╗ -->
+  <div class="screen" id="screen-deudas">
+    <div class="topbar">
+      <div>
+        <div style="cursor:pointer;color:var(--accent);font-size:13px;margin-bottom:2px" onclick="goScreen('screen-home')">← Inicio</div>
+        <div class="brand" style="font-size:17px">📉 Manejo de Deudas</div>
+      </div>
+      <div style="cursor:pointer" onclick="openModal('modalAddDeuda')">
+        <div style="width:34px;height:34px;border-radius:10px;background:var(--expense);display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;">+</div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="card" style="margin-bottom:12px">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div style="text-align:center;padding:12px;background:rgba(192,74,58,.05);border-radius:14px">
+            <div style="font-size:10px;color:var(--muted);margin-bottom:4px">TOTAL DEUDAS</div>
+            <div style="font-size:18px;font-weight:700;color:var(--expense)" id="totalDeudas">$0</div>
+          </div>
+          <div style="text-align:center;padding:12px;background:rgba(200,131,74,.05);border-radius:14px">
+            <div style="font-size:10px;color:var(--muted);margin-bottom:4px">CUOTA/MES</div>
+            <div style="font-size:18px;font-weight:700;color:var(--accent)" id="totalCuotas">$0</div>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:12px;background:rgba(74,127,168,.04);border-color:rgba(74,127,168,.2)">
+        <div style="font-size:13px;font-weight:700;color:var(--accent4);margin-bottom:6px">❄️ Método Bola de Nieve</div>
+        <div style="font-size:12px;color:var(--muted);line-height:1.6">Ordena de menor a mayor saldo. Paga el mínimo de todas y enfoca el dinero extra en la más pequeña. Cuando la elimines, ese pago pasa a la siguiente.</div>
+      </div>
+      <div id="deudasList">
+        <div style="text-align:center;padding:24px;color:var(--muted);font-size:13px">No hay deudas registradas. Toca + para agregar.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ╔══════════════ PANTALLA: PROYECCIÓN ══════════════╗ -->
+  <div class="screen" id="screen-proyeccion">
+    <div class="topbar">
+      <div>
+        <div style="cursor:pointer;color:var(--accent);font-size:13px;margin-bottom:2px" onclick="goScreen('screen-home')">← Inicio</div>
+        <div class="brand" style="font-size:17px">📅 Proyección 12 Meses</div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="card">
+        <div class="card-title">Proyección 2026</div>
+        <div class="card-sub">Basada en tus datos actuales del Diagnóstico</div>
+        <div class="proj-table">
+          <table id="proyeccionTable"></table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">📊 Resumen Anual</div>
+        <div id="proyeccionResumen"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ╔══════════════ PANTALLA: EDUCACIÓN ══════════════╗ -->
+  <div class="screen" id="screen-educacion">
+    <div class="topbar">
+      <div>
+        <div style="cursor:pointer;color:var(--accent);font-size:13px;margin-bottom:2px" onclick="goScreen('screen-home')">← Inicio</div>
+        <div class="brand" style="font-size:17px">📚 Educación Financiera</div>
+      </div>
+    </div>
+    <div class="section">
+      <div style="display:flex;gap:8px;margin-bottom:14px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none">
+        <div class="pct-badge pct-info" style="white-space:nowrap;cursor:pointer" onclick="filterEdu('all')">Todos</div>
+        <div class="pct-badge pct-good" style="white-space:nowrap;cursor:pointer" onclick="filterEdu('conceptos')">💡 Conceptos</div>
+        <div class="pct-badge" style="background:rgba(192,74,58,.1);color:var(--expense);white-space:nowrap;cursor:pointer" onclick="filterEdu('credito')">💳 Crédito</div>
+        <div class="pct-badge" style="background:rgba(200,131,74,.1);color:var(--accent);white-space:nowrap;cursor:pointer" onclick="filterEdu('habitos')">🌱 Hábitos</div>
+      </div>
+      <div id="eduList"></div>
+    </div>
+  </div>
+
+  <!-- ╔══════════════ PANTALLA: METAS GRANDES ══════════════╗ -->
+  <div class="screen" id="screen-metas-grandes">
+    <div class="topbar">
+      <div>
+        <div style="cursor:pointer;color:var(--accent);font-size:13px;margin-bottom:2px" onclick="goScreen('screen-home')">← Inicio</div>
+        <div class="brand" style="font-size:17px">🏠 Metas Grandes</div>
+      </div>
+    </div>
+    <div class="section">
+
+      <!-- Vivienda -->
+      <div class="card">
+        <div class="mg-section">
+          <div class="mg-section-title">🏠 Vivienda Propia</div>
+          <div class="form-grid" style="margin-bottom:12px">
+            <div class="form-row">
+              <label class="form-label">Precio objetivo ($)</label>
+              <input class="form-input" id="vivPrecio" type="tel" inputmode="decimal" placeholder="0" oninput="calcVivienda()">
+            </div>
+            <div class="form-row">
+              <label class="form-label">Ya tengo ahorrado ($)</label>
+              <input class="form-input" id="vivAhorrado" type="tel" inputmode="decimal" placeholder="0" oninput="calcVivienda()">
+            </div>
+            <div class="form-row">
+              <label class="form-label">Ahorro mensual ($)</label>
+              <input class="form-input" id="vivMensual" type="tel" inputmode="decimal" placeholder="0" oninput="calcVivienda()">
+            </div>
+          </div>
+          <div id="vivResults">
+            <div class="mg-field"><span class="mg-field-label">Cuota inicial (20%)</span><span class="mg-field-value calc" id="vivCuota">$0</span></div>
+            <div class="mg-field"><span class="mg-field-label">Falta ahorrar</span><span class="mg-field-value" id="vivFalta">$0</span></div>
+            <div class="mg-field"><span class="mg-field-label">Meses para lograrlo</span><span class="mg-field-value good" id="vivMeses">—</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Vehículo -->
+      <div class="card">
+        <div class="mg-section">
+          <div class="mg-section-title">🚗 Vehículo</div>
+          <div class="form-grid" style="margin-bottom:12px">
+            <div class="form-row">
+              <label class="form-label">Precio objetivo ($)</label>
+              <input class="form-input" id="carPrecio" type="tel" inputmode="decimal" placeholder="0" oninput="calcVehiculo()">
+            </div>
+            <div class="form-row">
+              <label class="form-label">Ya tengo ahorrado ($)</label>
+              <input class="form-input" id="carAhorrado" type="tel" inputmode="decimal" placeholder="0" oninput="calcVehiculo()">
+            </div>
+            <div class="form-row">
+              <label class="form-label">Ahorro mensual ($)</label>
+              <input class="form-input" id="carMensual" type="tel" inputmode="decimal" placeholder="0" oninput="calcVehiculo()">
+            </div>
+          </div>
+          <div>
+            <div class="mg-field"><span class="mg-field-label">Cuota inicial (30%)</span><span class="mg-field-value calc" id="carCuota">$0</span></div>
+            <div class="mg-field"><span class="mg-field-label">Falta ahorrar</span><span class="mg-field-value" id="carFalta">$0</span></div>
+            <div class="mg-field"><span class="mg-field-label">Meses para lograrlo</span><span class="mg-field-value good" id="carMeses">—</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Viaje -->
+      <div class="card">
+        <div class="mg-section">
+          <div class="mg-section-title">✈️ Viajes y Experiencias</div>
+          <div class="form-row">
+            <label class="form-label">Destino</label>
+            <input class="form-input" id="viajeDestino" placeholder="Escribe tu destino soñado...">
+          </div>
+          <div class="form-grid" style="margin-bottom:12px">
+            <div class="form-row">
+              <label class="form-label">Costo estimado ($)</label>
+              <input class="form-input" id="viajeCosto" type="tel" inputmode="decimal" placeholder="0" oninput="calcViaje()">
+            </div>
+            <div class="form-row">
+              <label class="form-label">Ya tengo ($)</label>
+              <input class="form-input" id="viajeAhorrado" type="tel" inputmode="decimal" placeholder="0" oninput="calcViaje()">
+            </div>
+            <div class="form-row">
+              <label class="form-label">Ahorro mensual ($)</label>
+              <input class="form-input" id="viajeMensual" type="tel" inputmode="decimal" placeholder="0" oninput="calcViaje()">
+            </div>
+          </div>
+          <div>
+            <div class="mg-field"><span class="mg-field-label">Falta ahorrar</span><span class="mg-field-value" id="viajeFalta">$0</span></div>
+            <div class="mg-field"><span class="mg-field-label">Meses para lograrlo</span><span class="mg-field-value good" id="viajeMeses">—</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <div class="nav-item active" onclick="goScreen('screen-home')" id="nav-home">
+      <div class="nav-icon">🏠</div><div class="nav-label">Inicio</div>
+    </div>
+    <div class="nav-item" onclick="goScreen('screen-diagnostico')" id="nav-diag">
+      <div class="nav-icon">📊</div><div class="nav-label">Diagnóst.</div>
+    </div>
+    <div class="nav-item" onclick="goScreen('screen-presupuesto')" id="nav-pres">
+      <div class="nav-icon">💰</div><div class="nav-label">Presupuesto</div>
+    </div>
+    <div class="nav-item" onclick="goScreen('screen-metas')" id="nav-metas">
+      <div class="nav-icon">🎯</div><div class="nav-label">Metas</div>
+    </div>
+    <div class="nav-item" onclick="goScreen('screen-deudas')" id="nav-deudas">
+      <div class="nav-icon">📉</div><div class="nav-label">Deudas</div>
+    </div>
+  </nav>
+
+</div><!-- /phone -->
+
+<!-- ╔══ MODAL: INGRESAR DATOS DIAGNÓSTICO ══╗ -->
+<div class="modal-overlay" id="modalIngresoData" onclick="if(event.target===this)closeModal('modalIngresoData')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">📊 Ingresa tus Datos</div>
+
+    <div style="background:rgba(200,131,74,.08);border-radius:14px;padding:12px;margin-bottom:16px;font-size:12px;color:var(--accent)">
+      💛 Basado en tu archivo <strong>AnálisisFinanzasPersonales_Kimberly.xlsx</strong>
+    </div>
+
+    <!-- INGRESOS -->
+    <div style="font-size:12px;font-weight:700;color:var(--income);letter-spacing:.5px;margin-bottom:10px;text-transform:uppercase">💵 Ingresos Mensuales</div>
+    <div class="form-grid">
+      <div class="form-row">
+        <label class="form-label">Salario / Nómina</label>
+        <input class="form-input" id="inp_salario" type="tel" inputmode="decimal" placeholder="0">
+      </div>
+      <div class="form-row">
+        <label class="form-label">Freelance / Independ.</label>
+        <input class="form-input" id="inp_freelance" type="tel" inputmode="decimal" placeholder="0">
+      </div>
+      <div class="form-row">
+        <label class="form-label">Arriendos</label>
+        <input class="form-input" id="inp_arriendos" type="tel" inputmode="decimal" placeholder="0">
+      </div>
+      <div class="form-row">
+        <label class="form-label">Bonificaciones (anual)</label>
+        <input class="form-input" id="inp_bonos" type="tel" inputmode="decimal" placeholder="0">
+      </div>
+      <div class="form-row">
+        <label class="form-label">Otros ingresos</label>
+        <input class="form-input" id="inp_otros_ing" type="tel" inputmode="decimal" placeholder="0">
+      </div>
+    </div>
+
+    <!-- EGRESOS -->
+    <div style="font-size:12px;font-weight:700;color:var(--expense);letter-spacing:.5px;margin:16px 0 10px;text-transform:uppercase">💸 Egresos Mensuales (Presupuestado)</div>
+    <div class="form-grid">
+      <div class="form-row">
+        <label class="form-label">🏠 Vivienda</label>
+        <input class="form-input" id="exp_vivienda" type="tel" inputmode="decimal" placeholder="0">
+      </div>
+      <div class="form-row">
+        <label class="form-label">🍔 Alimentación</label>
+        <input class="form-input" id="exp_alim" type="tel" inputmode="decimal" placeholder="0">
+      </div>
+      <div class="form-row">
+        <label class="form-label">🚗 Transporte</label>
+        <input class="form-input" id="exp_transp" type="tel" inputmode="decimal" placeholder="0">
+      </div>
+      <div class="form-row">
+        <label class="form-label">💡 Servicios públicos</label>
+        <input class="form-input" id="exp_serv" type="tel" inputmode="decimal" placeholder="0">
+      </div>
+      <div class="form-row">
+        <label class="form-label">📱 Telecomunicaciones</label>
+        <input class="form-input" id="exp_telco" type="tel" inputmode="decimal" placeholder="0">
+      </div>
+      <div class="form-row">
+        <label class="form-label">👗 Ropa y calzado</label>
+        <input class="form-input" id="exp_ropa" type="tel" inputmode="decimal" placeholder="0">
+      </div>
+      <div class="form-row">
+        <label class="form-label">💊 Salud</label>
+        <input class="form-input" id="exp_salud" type="tel" inputmode="decimal" placeholder="0">
+      </div>
+      <div class="form-row">
+        <label class="form-label">🎭 Entretenimiento</label>
+        <input class="form-input" id="exp_entret" type="tel" inputmode="decimal" placeholder="0">
+      </div>
+      <div class="form-row">
+        <label class="form-label">📚 Educación</label>
+        <input class="form-input" id="exp_educ" type="tel" inputmode="decimal" placeholder="0">
+      </div>
+      <div class="form-row">
+        <label class="form-label">💳 Cuotas deudas</label>
+        <input class="form-input" id="exp_deudas" type="tel" inputmode="decimal" placeholder="0">
+      </div>
+      <div class="form-row">
+        <label class="form-label">🐾 Mascotas</label>
+        <input class="form-input" id="exp_mascotas" type="tel" inputmode="decimal" placeholder="0">
+      </div>
+      <div class="form-row">
+        <label class="form-label">🎁 Imprevistos</label>
+        <input class="form-input" id="exp_imprev" type="tel" inputmode="decimal" placeholder="0">
+      </div>
+    </div>
+
+    <!-- GASTOS REALES -->
+    <div style="font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.5px;margin:16px 0 10px;text-transform:uppercase">📋 Gastos Reales (este mes)</div>
+    <div class="form-grid">
+      <div class="form-row">
+        <label class="form-label">🏠 Vivienda (real)</label>
+        <input class="form-input" id="real_vivienda" type="tel" inputmode="decimal" placeholder="0">
+      </div>
+      <div class="form-row">
+        <label class="form-label">🍔 Alim. (real)</label>
+        <input class="form-input" id="real_alim" type="tel" inputmode="decimal" placeholder="0">
+      </div>
+      <div class="form-row">
+        <label class="form-label">🚗 Transp. (real)</label>
+        <input class="form-input" id="real_transp" type="tel" inputmode="decimal" placeholder="0">
+      </div>
+      <div class="form-row">
+        <label class="form-label">💊 Salud (real)</label>
+        <input class="form-input" id="real_salud" type="tel" inputmode="decimal" placeholder="0">
+      </div>
+    </div>
+
+    <!-- AHORRO -->
+    <div style="font-size:12px;font-weight:700;color:var(--saving);letter-spacing:.5px;margin:16px 0 10px;text-transform:uppercase">💾 Plan de Ahorro Mensual</div>
+    <div class="form-grid">
+      <div class="form-row">
+        <label class="form-label">Fondo emergencia</label>
+        <input class="form-input" id="sav_emerg" type="tel" inputmode="decimal" placeholder="0">
+      </div>
+      <div class="form-row">
+        <label class="form-label">Metas corto plazo</label>
+        <input class="form-input" id="sav_corto" type="tel" inputmode="decimal" placeholder="0">
+      </div>
+      <div class="form-row">
+        <label class="form-label">Metas largo plazo</label>
+        <input class="form-input" id="sav_largo" type="tel" inputmode="decimal" placeholder="0">
+      </div>
+      <div class="form-row">
+        <label class="form-label">Inversión</label>
+        <input class="form-input" id="sav_inv" type="tel" inputmode="decimal" placeholder="0">
+      </div>
+      <div class="form-row">
+        <label class="form-label">Vacaciones</label>
+        <input class="form-input" id="sav_vac" type="tel" inputmode="decimal" placeholder="0">
+      </div>
+    </div>
+
+    <button class="btn btn-primary" style="margin-top:8px" onclick="saveData()">💾 Guardar y Calcular Todo</button>
+  </div>
+</div>
+
+<!-- ╔══ MODAL: AGREGAR META ══╗ -->
+<div class="modal-overlay" id="modalAddMeta" onclick="if(event.target===this)closeModal('modalAddMeta')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">🎯 Nueva Meta</div>
+    <div class="form-row">
+      <label class="form-label">Nombre de la meta</label>
+      <input class="form-input" id="meta_nombre" placeholder="Ej: Viaje a Europa">
+    </div>
+    <div class="form-row">
+      <label class="form-label">Tipo</label>
+      <select class="form-input form-select" id="meta_tipo">
+        <option value="corto">Corto plazo (&lt;1 año)</option>
+        <option value="mediano">Mediano plazo (1-3 años)</option>
+        <option value="largo">Largo plazo (&gt;3 años)</option>
+      </select>
+    </div>
+    <div class="form-grid">
+      <div class="form-row">
+        <label class="form-label">Costo Total ($)</label>
+        <input class="form-input" id="meta_costo" type="tel" inputmode="decimal" placeholder="0">
+      </div>
+      <div class="form-row">
+        <label class="form-label">Ya tengo ($)</label>
+        <input class="form-input" id="meta_tengo" type="tel" inputmode="decimal" placeholder="0">
+      </div>
+      <div class="form-row">
+        <label class="form-label">Ahorro mensual ($)</label>
+        <input class="form-input" id="meta_mensual" type="tel" inputmode="decimal" placeholder="0">
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="addMeta()">Agregar Meta</button>
+  </div>
+</div>
+
+<!-- ╔══ MODAL: AGREGAR DEUDA ══╗ -->
+<div class="modal-overlay" id="modalAddDeuda" onclick="if(event.target===this)closeModal('modalAddDeuda')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">📉 Nueva Deuda</div>
+    <div class="form-row">
+      <label class="form-label">Acreedor / Tipo</label>
+      <select class="form-input form-select" id="deuda_tipo">
+        <option>Tarjeta de crédito</option>
+        <option>Crédito de consumo</option>
+        <option>Crédito de vehículo</option>
+        <option>Crédito hipotecario</option>
+        <option>Deuda familiar / personal</option>
+        <option>Crédito educativo</option>
+        <option>Otro</option>
+      </select>
+    </div>
+    <div class="form-grid">
+      <div class="form-row">
+        <label class="form-label">Saldo Total ($)</label>
+        <input class="form-input" id="deuda_saldo" type="tel" inputmode="decimal" placeholder="0">
+      </div>
+      <div class="form-row">
+        <label class="form-label">Cuota Mensual ($)</label>
+        <input class="form-input" id="deuda_cuota" type="tel" inputmode="decimal" placeholder="0">
+      </div>
+      <div class="form-row">
+        <label class="form-label">Tasa Interés (%)</label>
+        <input class="form-input" id="deuda_tasa" type="tel" inputmode="decimal" placeholder="0">
+      </div>
+      <div class="form-row">
+        <label class="form-label">Prioridad</label>
+        <select class="form-input form-select" id="deuda_prioridad">
+          <option value="alta">Alta</option>
+          <option value="media">Media</option>
+          <option value="baja">Baja</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="addDeuda()">Registrar Deuda</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════
+const state = {
+  ingresos: { salario:0, freelance:0, arriendos:0, bonos:0, otros:0 },
+  egresos: { vivienda:0, alim:0, transp:0, serv:0, telco:0, ropa:0, salud:0, entret:0, educ:0, deudas:0, mascotas:0, imprev:0 },
+  reales: { vivienda:0, alim:0, transp:0, salud:0 },
+  ahorro: { emerg:0, corto:0, largo:0, inv:0, vac:0 },
+  metas: [],
+  deudas: []
+};
+
+const MESES = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+
+// ════════════════════════════════════════
+// NAV
+// ════════════════════════════════════════
+const navMap = {
+  'screen-home':'nav-home','screen-diagnostico':'nav-diag',
+  'screen-presupuesto':'nav-pres','screen-metas':'nav-metas','screen-deudas':'nav-deudas'
+};
+
+function goScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if (navMap[id]) document.getElementById(navMap[id]).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+  document.body.style.overflow = 'hidden';
+  document.body.style.position = 'fixed';
+  document.body.style.width = '100%';
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+  document.body.style.overflow = '';
+  document.body.style.position = '';
+  document.body.style.width = '';
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2800);
+}
+
+const fmt = v => '$' + Math.round(v).toLocaleString('es-CO');
+const pct = (v,t) => t > 0 ? Math.round(v/t*100) : 0;
+
+// ════════════════════════════════════════
+// SAVE DATA & CALCULATE
+// ════════════════════════════════════════
+function saveData() {
+  const g = id => parseFloat(document.getElementById(id).value)||0;
+  state.ingresos = { salario:g('inp_salario'), freelance:g('inp_freelance'), arriendos:g('inp_arriendos'), bonos:g('inp_bonos')/12, otros:g('inp_otros_ing') };
+  state.egresos = { vivienda:g('exp_vivienda'), alim:g('exp_alim'), transp:g('exp_transp'), serv:g('exp_serv'), telco:g('exp_telco'), ropa:g('exp_ropa'), salud:g('exp_salud'), entret:g('exp_entret'), educ:g('exp_educ'), deudas:g('exp_deudas'), mascotas:g('exp_mascotas'), imprev:g('exp_imprev') };
+  state.reales = { vivienda:g('real_vivienda'), alim:g('real_alim'), transp:g('real_transp'), salud:g('real_salud') };
+  state.ahorro = { emerg:g('sav_emerg'), corto:g('sav_corto'), largo:g('sav_largo'), inv:g('sav_inv'), vac:g('sav_vac') };
+  closeModal('modalIngresoData');
+  calcAll();
+  showToast('✅ Datos guardados y calculados');
+}
+
+function calcAll() {
+  const totalInc = Object.values(state.ingresos).reduce((a,b)=>a+b,0);
+  const totalExp = Object.values(state.egresos).reduce((a,b)=>a+b,0);
+  const totalSav = Object.values(state.ahorro).reduce((a,b)=>a+b,0);
+  const totalDebt = state.deudas.reduce((a,d)=>a+d.saldo,0);
+  const balance = totalInc - totalExp;
+
+  // Hero
+  document.getElementById('heroBalanceVal').textContent = Math.round(balance).toLocaleString('es-CO');
+  document.getElementById('heroIncome').textContent = fmt(totalInc);
+  document.getElementById('heroExpense').textContent = fmt(totalExp);
+  document.getElementById('heroSaving').textContent = fmt(totalSav);
+  document.getElementById('heroDebt').textContent = fmt(totalDebt);
+  document.getElementById('heroMonth').textContent = balance >= 0 ? `✅ Balance positivo · ${pct(totalSav,totalInc)}% tasa de ahorro` : `⚠️ Gastos superan ingresos`;
+  document.getElementById('metasCount').textContent = state.metas.length + ' metas';
+  document.getElementById('deudasCount').textContent = fmt(totalDebt);
+
+  // Diagnóstico
+  renderDiagnostico(totalInc, totalExp, balance);
+  // Presupuesto
+  renderPresupuesto(totalInc, totalExp);
+  // Metas
+  renderMetas(totalExp);
+  // Deudas
+  renderDeudas();
+  // Proyección
+  renderProyeccion(state.ingresos, state.egresos);
+}
+
+// ════════════════════════════════════════
+// DIAGNÓSTICO
+// ════════════════════════════════════════
+function renderDiagnostico(totalInc, totalExp, balance) {
+  document.getElementById('diagIncome').textContent = fmt(totalInc);
+  document.getElementById('diagExpense').textContent = fmt(totalExp);
+  document.getElementById('diagBalance').textContent = fmt(balance);
+
+  const cats = [
+    { icon:'🏠', name:'Vivienda', pres:state.egresos.vivienda, real:state.reales.vivienda||state.egresos.vivienda },
+    { icon:'🍔', name:'Alimentación', pres:state.egresos.alim, real:state.reales.alim||state.egresos.alim },
+    { icon:'🚗', name:'Transporte', pres:state.egresos.transp, real:state.reales.transp||state.egresos.transp },
+    { icon:'💡', name:'Servicios', pres:state.egresos.serv, real:state.egresos.serv },
+    { icon:'📱', name:'Telco', pres:state.egresos.telco, real:state.egresos.telco },
+    { icon:'💊', name:'Salud', pres:state.egresos.salud, real:state.reales.salud||state.egresos.salud },
+    { icon:'🎭', name:'Entretenimiento', pres:state.egresos.entret, real:state.egresos.entret },
+    { icon:'📚', name:'Educación', pres:state.egresos.educ, real:state.egresos.educ },
+    { icon:'💳', name:'Cuotas deudas', pres:state.egresos.deudas, real:state.egresos.deudas },
+    { icon:'🎁', name:'Imprevistos', pres:state.egresos.imprev, real:state.egresos.imprev },
+  ].filter(c => c.pres > 0 || c.real > 0);
+
+  document.getElementById('diagCategories').innerHTML = cats.map(c => {
+    const diff = c.pres - c.real;
+    const ok = diff >= 0;
+    return `<div class="diag-row">
+      <div class="diag-cat">${c.icon} ${c.name}</div>
+      <div class="diag-vals">
+        <div class="diag-val">${fmt(c.pres)}<span>Pres.</span></div>
+        <div class="diag-val">${fmt(c.real)}<span>Real</span></div>
+        <div class="diag-diff ${ok?'ok':'bad'}">${ok?'✓':'!'} ${fmt(Math.abs(diff))}</div>
+      </div>
+    </div>`;
+  }).join('') || '<div style="text-align:center;padding:16px;color:var(--muted);font-size:13px">Ingresa tus datos para ver el análisis</div>';
+
+  // Fugas (gastos donde real > presupuestado)
+  const fugas = [
+    { icon:'🏠', name:'Vivienda', dif: state.reales.vivienda - state.egresos.vivienda },
+    { icon:'🍔', name:'Alimentación', dif: state.reales.alim - state.egresos.alim },
+    { icon:'🚗', name:'Transporte', dif: state.reales.transp - state.egresos.transp },
+    { icon:'💊', name:'Salud', dif: state.reales.salud - state.egresos.salud },
+  ].filter(f => f.dif > 0);
+
+  document.getElementById('gastosFugas').innerHTML = fugas.length > 0
+    ? fugas.map(f=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(232,221,212,.4)"><span style="font-size:13px">${f.icon} ${f.name}</span><span style="color:var(--expense);font-weight:700;font-size:13px">+${fmt(f.dif)} sobre pres.</span></div>`).join('')
+    : '<div style="text-align:center;padding:12px;color:var(--income);font-size:13px">✅ Sin fugas detectadas este mes</div>';
+}
+
+// ════════════════════════════════════════
+// PRESUPUESTO 50/30/20
+// ════════════════════════════════════════
+function renderPresupuesto(totalInc, totalExp) {
+  const necesidades = state.egresos.vivienda + state.egresos.alim + state.egresos.transp + state.egresos.serv + state.egresos.telco + state.egresos.salud + state.egresos.deudas;
+  const deseos = state.egresos.ropa + state.egresos.entret + state.egresos.mascotas + state.egresos.imprev;
+  const ahorro = Object.values(state.ahorro).reduce((a,b)=>a+b,0);
+
+  const ideal50 = totalInc * 0.5;
+  const ideal30 = totalInc * 0.3;
+  const ideal20 = totalInc * 0.2;
+
+  const categories = [
+    { label:'🏠 50% — Necesidades', color:'#3d7a56', ideal:ideal50, real:necesidades },
+    { label:'🎭 30% — Deseos', color:'#4a7fa8', ideal:ideal30, real:deseos },
+    { label:'💾 20% — Ahorro', color:'#c8834a', ideal:ideal20, real:ahorro },
+  ];
+
+  document.getElementById('budgetBars').innerHTML = categories.map(c => {
+    const fillPct = c.ideal > 0 ? Math.min(c.real/c.ideal*100,120) : 0;
+    const ok = c.real <= c.ideal;
+    return `<div class="budget-rule">
+      <div class="budget-rule-hd">
+        <span class="budget-rule-name">${c.label}</span>
+        <span class="budget-rule-pct">${pct(c.real,totalInc)}% / ${pct(c.ideal,totalInc)}%</span>
+      </div>
+      <div class="budget-bar"><div class="budget-fill" style="width:${fillPct}%;background:${ok?c.color:'var(--expense)'}"></div></div>
+      <div class="budget-vals">
+        <span class="budget-val">Ideal: ${fmt(c.ideal)}</span>
+        <span class="budget-val ${ok?'ok':'warn'}">Real: ${fmt(c.real)} ${ok?'✅':'⚠️'}</span>
+      </div>
+    </div>`;
+  }).join('');
+
+  const savItems = [
+    { label:'Fondo de emergencia', v:state.ahorro.emerg, dest:'Cuenta de ahorros' },
+    { label:'Metas corto plazo', v:state.ahorro.corto, dest:'Cuenta de ahorros' },
+    { label:'Metas largo plazo', v:state.ahorro.largo, dest:'Inversión' },
+    { label:'Inversión', v:state.ahorro.inv, dest:'Portafolio' },
+    { label:'Vacaciones', v:state.ahorro.vac, dest:'Cuenta separada' },
+  ].filter(s=>s.v>0);
+
+  document.getElementById('savingPlan').innerHTML = savItems.length > 0
+    ? savItems.map(s=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid rgba(232,221,212,.4)">
+        <div><div style="font-size:13px;font-weight:600">${s.label}</div><div style="font-size:11px;color:var(--muted)">${s.dest}</div></div>
+        <div style="font-size:15px;font-weight:700;color:var(--saving)">${fmt(s.v)}</div>
+      </div>`).join('')
+    : '<div style="text-align:center;padding:12px;color:var(--muted);font-size:13px">Ingresa tu plan de ahorro en los datos</div>';
+}
+
+// ════════════════════════════════════════
+// METAS
+// ════════════════════════════════════════
+function addMeta() {
+  const nombre = document.getElementById('meta_nombre').value.trim();
+  const tipo = document.getElementById('meta_tipo').value;
+  const costo = parseFloat(document.getElementById('meta_costo').value)||0;
+  const tengo = parseFloat(document.getElementById('meta_tengo').value)||0;
+  const mensual = parseFloat(document.getElementById('meta_mensual').value)||0;
+  if(!nombre||!costo) { showToast('⚠️ Completa nombre y costo'); return; }
+  state.metas.push({ nombre, tipo, costo, tengo, mensual });
+  closeModal('modalAddMeta');
+  ['meta_nombre','meta_costo','meta_tengo','meta_mensual'].forEach(id=>document.getElementById(id).value='');
+  renderMetas();
+  document.getElementById('metasCount').textContent = state.metas.length + ' metas';
+  showToast('🎯 Meta agregada');
+}
+
+function renderMetas(totalExp) {
+  const gastos = totalExp || Object.values(state.egresos).reduce((a,b)=>a+b,0);
+  const mesesCobertura = 3;
+  const fondoReq = gastos * mesesCobertura;
+  const fondoTengo = state.ahorro.emerg * mesesCobertura;
+
+  document.getElementById('fondoEmergenciaContent').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px">
+      <div style="text-align:center;padding:10px;background:var(--bg);border-radius:12px">
+        <div style="font-size:10px;color:var(--muted);margin-bottom:3px">GASTOS/MES</div>
+        <div style="font-size:14px;font-weight:700">${fmt(gastos)}</div>
+      </div>
+      <div style="text-align:center;padding:10px;background:var(--bg);border-radius:12px">
+        <div style="font-size:10px;color:var(--muted);margin-bottom:3px">FONDO REQ.</div>
+        <div style="font-size:14px;font-weight:700;color:var(--accent)">${fmt(fondoReq)}</div>
+      </div>
+      <div style="text-align:center;padding:10px;background:var(--bg);border-radius:12px">
+        <div style="font-size:10px;color:var(--muted);margin-bottom:3px">COBERTURA</div>
+        <div style="font-size:14px;font-weight:700;color:var(--income)">${mesesCobertura} meses</div>
+      </div>
+    </div>
+    <div class="meta-progress"><div class="meta-fill" style="width:${Math.min(fondoTengo/fondoReq*100,100)}%;background:var(--income)"></div></div>
+    <div class="meta-vals"><span>Tengo: ${fmt(fondoTengo)}</span><span>Necesito: ${fmt(fondoReq)}</span></div>`;
+
+  document.getElementById('metasList').innerHTML = state.metas.length > 0
+    ? state.metas.map((m,i) => {
+        const falta = Math.max(m.costo - m.tengo, 0);
+        const meses = m.mensual > 0 && falta > 0 ? Math.ceil(falta/m.mensual) : 0;
+        const progPct = m.costo > 0 ? Math.min(m.tengo/m.costo*100,100) : 0;
+        const colors = { corto:'#3d7a56', mediano:'#4a7fa8', largo:'#c8834a' };
+        return `<div class="meta-card">
+          <div class="meta-hd">
+            <div class="meta-name">${m.nombre}</div>
+            <span class="meta-type ${m.tipo}">${m.tipo === 'corto' ? 'Corto' : m.tipo === 'mediano' ? 'Mediano' : 'Largo'} plazo</span>
+          </div>
+          <div class="meta-progress"><div class="meta-fill" style="width:${progPct}%;background:${colors[m.tipo]}"></div></div>
+          <div class="meta-vals">
+            <span>Tengo: ${fmt(m.tengo)}</span>
+            <span>Meta: ${fmt(m.costo)}</span>
+          </div>
+          <div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:12px;color:var(--muted)">Ahorro/mes: <strong>${fmt(m.mensual)}</strong></span>
+            <span style="font-size:12px;color:${colors[m.tipo]};font-weight:700">${meses > 0 ? meses + ' meses' : falta<=0 ? '🎉 ¡Logrado!' : '—'}</span>
+          </div>
+        </div>`;
+      }).join('')
+    : '<div style="text-align:center;padding:24px;color:var(--muted);font-size:13px">No hay metas todavía. Toca + para agregar.</div>';
+}
+
+// ════════════════════════════════════════
+// DEUDAS
+// ════════════════════════════════════════
+function addDeuda() {
+  const tipo = document.getElementById('deuda_tipo').value;
+  const saldo = parseFloat(document.getElementById('deuda_saldo').value)||0;
+  const cuota = parseFloat(document.getElementById('deuda_cuota').value)||0;
+  const tasa = parseFloat(document.getElementById('deuda_tasa').value)||0;
+  const prioridad = document.getElementById('deuda_prioridad').value;
+  if(!saldo) { showToast('⚠️ Ingresa el saldo'); return; }
+  const mesesRest = cuota > 0 ? Math.ceil(saldo/cuota) : 0;
+  const interes = saldo * tasa/100 * mesesRest/12;
+  state.deudas.push({ tipo, saldo, cuota, tasa, prioridad, mesesRest, interes });
+  state.deudas.sort((a,b)=>a.saldo-b.saldo); // bola de nieve
+  closeModal('modalAddDeuda');
+  ['deuda_saldo','deuda_cuota','deuda_tasa'].forEach(id=>document.getElementById(id).value='');
+  renderDeudas();
+  const totalDebt = state.deudas.reduce((a,d)=>a+d.saldo,0);
+  document.getElementById('heroDebt').textContent = fmt(totalDebt);
+  document.getElementById('deudasCount').textContent = fmt(totalDebt);
+  showToast('📉 Deuda registrada');
+}
+
+function renderDeudas() {
+  const totalSaldo = state.deudas.reduce((a,d)=>a+d.saldo,0);
+  const totalCuota = state.deudas.reduce((a,d)=>a+d.cuota,0);
+  document.getElementById('totalDeudas').textContent = fmt(totalSaldo);
+  document.getElementById('totalCuotas').textContent = fmt(totalCuota);
+
+  const icons = { 'Tarjeta de crédito':'💳','Crédito de consumo':'🏦','Crédito de vehículo':'🚗','Crédito hipotecario':'🏠','Deuda familiar / personal':'👥','Crédito educativo':'📚','Otro':'📄' };
+  document.getElementById('deudasList').innerHTML = state.deudas.length > 0
+    ? state.deudas.map(d=>`<div class="deuda-card">
+        <div class="deuda-icon">${icons[d.tipo]||'📄'}</div>
+        <div class="deuda-info">
+          <div class="deuda-name">${d.tipo}</div>
+          <div class="deuda-detail">Cuota: ${fmt(d.cuota)}/mes · ${d.mesesRest} meses</div>
+          ${d.tasa > 0 ? `<div class="deuda-detail">Tasa: ${d.tasa}% · Int. total: ${fmt(d.interes)}</div>` : ''}
+          <span class="priority ${d.prioridad}">${d.prioridad.charAt(0).toUpperCase()+d.prioridad.slice(1)} prioridad</span>
+        </div>
+        <div class="deuda-amount">${fmt(d.saldo)}</div>
+      </div>`).join('')
+    : '<div style="text-align:center;padding:24px;color:var(--muted);font-size:13px">No hay deudas registradas.</div>';
+}
+
+// ════════════════════════════════════════
+// PROYECCIÓN 12 MESES
+// ════════════════════════════════════════
+function renderProyeccion(ingresos, egresos) {
+  const totalInc = Object.values(ingresos).reduce((a,b)=>a+b,0);
+  const totalExp = Object.values(egresos).reduce((a,b)=>a+b,0);
+  const totalSav = Object.values(state.ahorro).reduce((a,b)=>a+b,0);
+
+  let thead = '<tr><th>Concepto</th>' + MESES.map(m=>`<th>${m}</th>`).join('') + '<th>TOTAL</th></tr>';
+  const rows = [
+    { label:'💵 Ingresos', vals: MESES.map(()=>totalInc), cls:'proj-cell-inc' },
+    { label:'💸 Egresos', vals: MESES.map(()=>totalExp), cls:'proj-cell-exp' },
+    { label:'💾 Ahorro', vals: MESES.map(()=>totalSav), cls:'' },
+    { label:'📊 Balance', vals: MESES.map(()=>totalInc-totalExp), cls:'proj-cell-bal' },
+  ];
+  let tbody = rows.map(r=>`<tr><td style="font-weight:600">${r.label}</td>${r.vals.map(v=>`<td class="${r.cls}">${fmt(v)}</td>`).join('')}<td class="${r.cls}">${fmt(r.vals.reduce((a,b)=>a+b,0))}</td></tr>`).join('');
+  document.getElementById('proyeccionTable').innerHTML = `<thead>${thead}</thead><tbody>${tbody}</tbody>`;
+
+  const anualInc = totalInc * 12;
+  const anualExp = totalExp * 12;
+  const anualSav = totalSav * 12;
+  document.getElementById('proyeccionResumen').innerHTML = `
+    <div class="diag-row"><span style="font-size:13px;font-weight:600">💵 Ingresos anuales</span><span style="font-size:14px;font-weight:700;color:var(--income)">${fmt(anualInc)}</span></div>
+    <div class="diag-row"><span style="font-size:13px;font-weight:600">💸 Egresos anuales</span><span style="font-size:14px;font-weight:700;color:var(--expense)">${fmt(anualExp)}</span></div>
+    <div class="diag-row"><span style="font-size:13px;font-weight:600">💾 Ahorro anual</span><span style="font-size:14px;font-weight:700;color:var(--saving)">${fmt(anualSav)}</span></div>
+    <div class="diag-row"><span style="font-size:13px;font-weight:600">📊 Balance anual</span><span style="font-size:14px;font-weight:700;color:var(--accent4)">${fmt(anualInc-anualExp)}</span></div>
+    <div class="diag-row"><span style="font-size:13px;font-weight:600">🎯 Tasa de ahorro</span><span class="pct-badge ${pct(totalSav,totalInc)>=20?'pct-good':'pct-warn'}">${pct(totalSav,totalInc)}% ${pct(totalSav,totalInc)>=20?'✅':'⚠️'}</span></div>`;
+}
+
+// ════════════════════════════════════════
+// EDUCACIÓN FINANCIERA (del Excel)
+// ════════════════════════════════════════
+const eduData = [
+  { cat:'conceptos', icon:'💵', term:'Ingreso', def:'Todo el dinero que recibes: salario, freelance, arriendos, etc.' },
+  { cat:'conceptos', icon:'💸', term:'Egreso / Gasto', def:'Todo el dinero que sale: necesidades, deseos, deudas.' },
+  { cat:'conceptos', icon:'🏦', term:'Ahorro', def:'Ingreso − Gastos = Dinero que queda para el futuro.' },
+  { cat:'conceptos', icon:'📋', term:'Presupuesto', def:'Plan de cómo vas a usar tu dinero antes de que llegue.' },
+  { cat:'conceptos', icon:'📈', term:'Flujo de caja', def:'Movimiento real de dinero: entradas y salidas en el tiempo.' },
+  { cat:'conceptos', icon:'🏗️', term:'Activo', def:'Algo que te genera dinero (inversión, arriendo, etc.).' },
+  { cat:'conceptos', icon:'⚖️', term:'Pasivo', def:'Algo que te quita dinero (deuda, cuota, obligación).' },
+  { cat:'conceptos', icon:'💎', term:'Patrimonio neto', def:'Activos − Pasivos = Lo que realmente vale tu situación financiera.' },
+  { cat:'conceptos', icon:'📉', term:'Inflación', def:'Aumento general de precios que reduce el poder de tu dinero.' },
+  { cat:'conceptos', icon:'🔄', term:'Interés compuesto', def:'Ganar (o pagar) intereses sobre los intereses acumulados. El tiempo es tu mejor aliado.' },
+  { cat:'credito', icon:'⭐', term:'Score crediticio', def:'Puntaje que evalúa qué tan buen pagador eres. Cuida tu historial siempre.' },
+  { cat:'credito', icon:'💰', term:'Tasa de interés efectiva', def:'El costo real del dinero prestado. Siempre compara antes de pedir un crédito.' },
+  { cat:'credito', icon:'💳', term:'Cupo tarjeta', def:'Usa máximo el 30% de tu cupo para cuidar tu score crediticio.' },
+  { cat:'credito', icon:'📅', term:'Fecha de corte vs pago', def:'Corte cierra tu ciclo. Pago es cuando debes pagar sin generar intereses.' },
+  { cat:'credito', icon:'✅', term:'Deuda buena vs mala', def:'Deuda buena genera valor (estudios, vivienda). Mala: consumo innecesario.' },
+  { cat:'credito', icon:'🔀', term:'Refinanciación', def:'Cambiar condiciones de una deuda para pagar menos intereses.' },
+  { cat:'habitos', icon:'🎯', term:'Paga primero a ti mismo', def:'Separa el ahorro apenas recibas tu ingreso, antes de gastar.' },
+  { cat:'habitos', icon:'📒', term:'Registra tus gastos', def:'Anota todo lo que gastas: te ayuda a identificar fugas de dinero.' },
+  { cat:'habitos', icon:'🌿', term:'Vive bajo tus posibilidades', def:'Gasta menos de lo que ganas. La diferencia es tu poder financiero.' },
+  { cat:'habitos', icon:'🤖', term:'Automatiza el ahorro', def:'Configura transferencias automáticas el día de pago. Lo que no ves, no gastas.' },
+  { cat:'habitos', icon:'🎓', term:'Edúcate constantemente', def:'Leer libros como Padre Rico Padre Pobre o El Hombre Más Rico de Babilonia cambia tu mentalidad.' },
+];
+
+const eduState = {};
+
+function renderEduList(filter='all') {
+  const filtered = filter === 'all' ? eduData : eduData.filter(e=>e.cat===filter);
+  document.getElementById('eduList').innerHTML = filtered.map((e,i) => {
+    const globalIdx = eduData.indexOf(e);
+    const st = eduState[globalIdx] || 'none';
+    return `<div class="edu-card" data-cat="${e.cat}">
+      <div class="edu-icon">${e.icon}</div>
+      <div class="edu-content">
+        <div class="edu-term">${e.term}</div>
+        <div class="edu-def">${e.def}</div>
+        <span class="edu-apply ${st==='applied'?'applied':st==='process'?'process':''}" onclick="cycleEduState(${globalIdx}, this)">
+          ${st==='applied'?'✅ Lo aplico':st==='process'?'🔄 En proceso':'⬜ ¿Lo aplico?'}
+        </span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function filterEdu(cat) { renderEduList(cat); }
+
+function cycleEduState(idx, el) {
+  const states = ['none','process','applied'];
+  const cur = eduState[idx] || 'none';
+  const next = states[(states.indexOf(cur)+1)%3];
+  eduState[idx] = next;
+  el.className = 'edu-apply ' + (next==='applied'?'applied':next==='process'?'process':'');
+  el.textContent = next==='applied'?'✅ Lo aplico':next==='process'?'🔄 En proceso':'⬜ ¿Lo aplico?';
+}
+
+// ════════════════════════════════════════
+// METAS GRANDES
+// ════════════════════════════════════════
+function calcVivienda() {
+  const precio = parseFloat(document.getElementById('vivPrecio').value)||0;
+  const ahorrado = parseFloat(document.getElementById('vivAhorrado').value)||0;
+  const mensual = parseFloat(document.getElementById('vivMensual').value)||0;
+  const cuota = precio * 0.2;
+  const falta = Math.max(cuota - ahorrado, 0);
+  const meses = mensual > 0 && falta > 0 ? Math.ceil(falta/mensual) : falta <= 0 ? 0 : null;
+  document.getElementById('vivCuota').textContent = fmt(cuota);
+  document.getElementById('vivFalta').textContent = fmt(falta);
+  document.getElementById('vivMeses').textContent = meses === 0 ? '🎉 ¡Logrado!' : meses ? meses + ' meses' : '—';
+}
+function calcVehiculo() {
+  const precio = parseFloat(document.getElementById('carPrecio').value)||0;
+  const ahorrado = parseFloat(document.getElementById('carAhorrado').value)||0;
+  const mensual = parseFloat(document.getElementById('carMensual').value)||0;
+  const cuota = precio * 0.3;
+  const falta = Math.max(cuota - ahorrado, 0);
+  const meses = mensual > 0 && falta > 0 ? Math.ceil(falta/mensual) : falta <= 0 ? 0 : null;
+  document.getElementById('carCuota').textContent = fmt(cuota);
+  document.getElementById('carFalta').textContent = fmt(falta);
+  document.getElementById('carMeses').textContent = meses === 0 ? '🎉 ¡Logrado!' : meses ? meses + ' meses' : '—';
+}
+function calcViaje() {
+  const costo = parseFloat(document.getElementById('viajeCosto').value)||0;
+  const ahorrado = parseFloat(document.getElementById('viajeAhorrado').value)||0;
+  const mensual = parseFloat(document.getElementById('viajeMensual').value)||0;
+  const falta = Math.max(costo - ahorrado, 0);
+  const meses = mensual > 0 && falta > 0 ? Math.ceil(falta/mensual) : falta <= 0 ? 0 : null;
+  document.getElementById('viajeFalta').textContent = fmt(falta);
+  document.getElementById('viajeMeses').textContent = meses === 0 ? '🎉 ¡Logrado!' : meses ? meses + ' meses' : '—';
+}
+
+// ════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════
+renderEduList();
+renderDeudas();
+renderMetas(0);
+renderPresupuesto(0,0);
+renderDiagnostico(0,0,0);
+renderProyeccion({},{});
+</script>
+</body>
+</html>
